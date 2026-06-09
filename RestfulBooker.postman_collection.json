@@ -1,0 +1,1127 @@
+{
+  "info": {
+    "_postman_id": "51d39333-cc2c-4da8-86bc-aba512c99fff",
+    "name": "Restful Booker",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37949796"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Create Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  " var JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.environment.set(\"Access-Token\" , JsonData.token);\r",
+                  "\r",
+                  "pm.test(\"Check that Status code is equal to 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Response time is less than 500ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that token is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"token\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that type of token is string\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.token)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that token is not null\" , function(){\r",
+                  "    pm.expect(JsonData.token).to.not.be.null;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that token length is greater than 10 characters) \" , function(){\r",
+                  "    pm.expect(JsonData.token.length).to.be.above(10);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Content-Type is present\", function () {\r",
+                  "    pm.response.to.have.header(\"Content-Type\");\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}auth",
+              "host": [
+                "{{BaseURl}}auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Token(Invalid credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  " var JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Check that Status code is equal to 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that response doesn't return a token when enteres a wrong password \" , function(){\r",
+                  "    pm.expect(JsonData.reason).to.equal(\"Bad credentials\")\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Content-Type is present\", function () {\r",
+                  "    pm.response.to.have.header(\"Content-Type\");\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"hagar\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}auth",
+              "host": [
+                "{{BaseURl}}auth"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "Create Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var JsonData = pm.response.json();\r",
+                  "var requestData = pm.request.body;\r",
+                  "var requestJson = JSON.parse(requestData);\r",
+                  "\r",
+                  "pm.environment.set(\"ValidID\" , JsonData.bookingid);\r",
+                  "pm.environment.set(\"firstname\" , requestJson.firstname);\r",
+                  "pm.environment.set(\"lastname\" , requestJson.lastname);\r",
+                  "pm.environment.set(\"totalprice\" , requestJson.totalprice);\r",
+                  "pm.environment.set(\"depositpaid\" , requestJson.depositpaid);\r",
+                  "pm.environment.set(\"depositpaid\" , requestJson.depositpaid);\r",
+                  "pm.environment.set(\"bookingdates-checkin\" , requestJson.bookingdates.checkin);\r",
+                  "pm.environment.set(\"bookingdates-checkout\" , requestJson.bookingdates.checkout);\r",
+                  "pm.environment.set(\"additionalneeds\" , requestJson.additionalneeds);\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Check taht Status code is equal to 200\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Response time is less than 700ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(700);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingid is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"bookingid\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingid is not null or not undefined\" , function(){\r",
+                  "    pm.expect(JsonData.bookingid).to.not.be.null;\r",
+                  "    pm.expect(JsonData.bookingid).to.not.be.undefined;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingid data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingid)).to.equal('number');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that booking data type is Object\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"firstname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.firstname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request booking firstname matches response booking firstname\" , function(){\r",
+                  "    pm.expect(JsonData.booking.firstname).to.equal(requestJson.firstname);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that lastname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"lastname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that lastname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.lastname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request booking lastname matches response booking lastname\" , function(){\r",
+                  "    pm.expect(JsonData.booking.lastname).to.equal(requestJson.lastname);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"totalprice\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.totalprice)).to.equal('number');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request booking totalprice matches response  booking totalprice \" , function(){\r",
+                  "    pm.expect(JsonData.booking.totalprice).to.equal(requestJson.totalprice);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"depositpaid\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.depositpaid)).to.equal('boolean');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request booking depositpaid matches response  booking depositpaid \" , function(){\r",
+                  "    pm.expect(JsonData.booking.depositpaid).to.equal(requestJson.depositpaid);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"bookingdates\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates data type is Object\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.bookingdates)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates).to.have.property(\"checkin\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.bookingdates.checkin)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkin ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request checkin date matches response checkin date \" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates.checkin).to.equal(requestJson.bookingdates.checkin);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates).to.have.property(\"checkout\");\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.bookingdates.checkout)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkout ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request checkout date matches response checkout date \" , function(){\r",
+                  "    pm.expect(JsonData.booking.bookingdates.checkout).to.equal(requestJson.bookingdates.checkout);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds  is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.booking).to.have.property(\"additionalneeds\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.booking.additionalneeds)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that request additionalneeds matches response additionalneeds\" , function(){\r",
+                  "    pm.expect(JsonData.booking.additionalneeds).to.equal(requestJson.additionalneeds);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Content-Type is present\", function () {\r",
+                  "    pm.response.to.have.header(\"Content-Type\");\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"Mona\",\r\n    \"lastname\": \"Muhamed\",\r\n    \"totalprice\": 200,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2020-01-01\",\r\n        \"checkout\": \"2021-01-01\"\r\n    },\r\n    \"additionalneeds\": \"dinner\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking",
+              "host": [
+                "{{BaseURl}}booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking(Without firstname)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Check that Satatus Code is 400 when missing a required field\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that booking not created when missing a required field and display a correct message\" , function(){\r",
+                  "    pm.expect(JsonData.message).to.equal(\"Missing Required field\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"lastname\": \"Ali\",\r\n    \"totalprice\": 100,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2020-01-01\",\r\n        \"checkout\": \"2021-01-01\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking",
+              "host": [
+                "{{BaseURl}}booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking(Invalid date range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Check that Status code is 400 Bad Request\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that message exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"message\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that System handels the error when trying to make checkout before checkin\" , function(){\r",
+                  "    pm.expect(JsonData.message).to.equal(\"You must do checkin first\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"Hajar\",\r\n    \"lastname\": \"Abdo\",\r\n    \"totalprice\": 100,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-01-02\",\r\n        \"checkout\": \"2025-01-01\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking",
+              "host": [
+                "{{BaseURl}}booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Check taht Status code is equal to 200\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that response body data type is array of objects \" , function(){\r",
+                  "    pm.expect(JsonData).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that all items have bookingid in response body\" , function(){\r",
+                  "    JsonData.forEach(item => {\r",
+                  "         pm.expect(item).to.have.property(\"bookingid\");\r",
+                  "    });     \r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that all bookingids are not null\" , function(){\r",
+                  "    JsonData.forEach(item => {\r",
+                  "         pm.expect(item.bookingid).to.not.be.null;\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that all bookingids data type are Number\" , function(){\r",
+                  "    JsonData.forEach(item =>{\r",
+                  "         pm.expect(item.bookingid).to.be.a('number');\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseURl}}booking",
+              "host": [
+                "{{BaseURl}}booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking by a Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "JsonData = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Check taht Status code is equal to 200\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that response body data type object \" , function(){\r",
+                  "    pm.expect(typeof(JsonData)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"firstname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.firstname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"lastname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that lastname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.lastname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"totalprice\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.totalprice)).to.equal('number');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"depositpaid\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.depositpaid)).to.equal('boolean');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"bookingdates\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkin\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkin)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkin ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkout\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkout)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkout ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds  is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"additionalneeds\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.additionalneeds)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Chek that Data matches created booking\" , function(){\r",
+                  "    pm.expect(JsonData.firstname).to.equal(pm.environment.get(\"firstname\"));\r",
+                  "    pm.expect(JsonData.lastname).to.equal(pm.environment.get(\"lastname\"));\r",
+                  "    pm.expect(JsonData.totalprice).to.equal(Number(pm.environment.get(\"totalprice\")));\r",
+                  "    pm.expect(JsonData.depositpaid).to.equal(pm.environment.get(\"depositpaid\"));\r",
+                  "    pm.expect(JsonData.bookingdates.checkin).to.equal(pm.environment.get(\"bookingdates-checkin\"));\r",
+                  "    pm.expect(JsonData.bookingdates.checkout).to.equal(pm.environment.get(\"bookingdates-checkout\"));\r",
+                  "    pm.expect(JsonData.additionalneeds).to.equal(pm.environment.get(\"additionalneeds\"));\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Non-Existing Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check taht Status code is 404 (Not Found)\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseURl}}booking/{{InvalidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{InvalidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update An Existing Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var JsonData = pm.response.json();\r",
+                  "var requestData = pm.request.body;\r",
+                  "var requestJson = JSON.parse(requestData);\r",
+                  "\r",
+                  "pm.test(\"Check taht Status code is equal to 200\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that response body data type object \" , function(){\r",
+                  "    pm.expect(typeof(JsonData)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"firstname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.firstname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Old firstname is replaced\" , function(){\r",
+                  "    pm.expect(JsonData.firstname).to.equal(requestJson.firstname);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"lastname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that lastname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.lastname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"totalprice\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.totalprice)).to.equal('number');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"depositpaid\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.depositpaid)).to.equal('boolean');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"bookingdates\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkin\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkin)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkin ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkout\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkout)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkout ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds  is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"additionalneeds\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.additionalneeds)).to.equal('string');\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {}
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": " token={{Access-Token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"UpdatedName\",\r\n    \"lastname\": \"Muhamed\",\r\n    \"totalprice\": 200,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2020-01-01\",\r\n        \"checkout\": \"2021-01-01\"\r\n    },\r\n    \"additionalneeds\": \"dinner\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Booking Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check that Status code is 403 (Forbidden)\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(403);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\": \"UpdatedName\",\r\n    \"lastname\": \"Muhamed\",\r\n    \"totalprice\": 200,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2020-01-01\",\r\n        \"checkout\": \"2021-01-01\"\r\n    },\r\n    \"additionalneeds\": \"dinner\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update a Single Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var JsonData = pm.response.json();\r",
+                  "var requestData = pm.request.body;\r",
+                  "var requestJson = JSON.parse(requestData);\r",
+                  "\r",
+                  "pm.test(\"Check taht Status code is equal to 200\", function () {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is OK \", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that response body data type object \" , function(){\r",
+                  "    pm.expect(typeof(JsonData)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"firstname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.firstname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Old firstname is replaced\" , function(){\r",
+                  "    pm.expect(JsonData.firstname).to.equal(requestJson.firstname);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that firstname is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"lastname\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that lastname data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.lastname)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Old lastname is replaced\" , function(){\r",
+                  "    pm.expect(JsonData.lastname).to.equal(requestJson.lastname);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"totalprice\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that totalprice data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.totalprice)).to.equal('number');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"depositpaid\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that depositpaid data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.depositpaid)).to.equal('boolean');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"bookingdates\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates data type is Number\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates)).to.equal('object');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkin\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkin data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkin)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkin ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates).to.have.property(\"checkout\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that bookingdates checkout data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.bookingdates.checkout)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that checkout ia a valid date format\" , function(){\r",
+                  "    pm.expect(JsonData.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds  is exists in response body\" , function(){\r",
+                  "    pm.expect(JsonData).to.have.property(\"additionalneeds\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that additionalneeds data type is String\" , function(){\r",
+                  "    pm.expect(typeof(JsonData.additionalneeds)).to.equal('string');\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that other fields remain unchanged\" , function(){\r",
+                  "     pm.expect(JsonData.totalprice).to.equal(Number(pm.environment.get(\"totalprice\")));\r",
+                  "     pm.expect(JsonData.depositpaid).to.equal(pm.environment.get(\"depositpaid\"));\r",
+                  "    pm.expect(JsonData.bookingdates.checkin).to.equal(pm.environment.get(\"bookingdates-checkin\"));\r",
+                  "    pm.expect(JsonData.bookingdates.checkout).to.equal(pm.environment.get(\"bookingdates-checkout\"));\r",
+                  "    pm.expect(JsonData.additionalneeds).to.equal(pm.environment.get(\"additionalneeds\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{Access-Token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\" : \"Tala\",\r\n    \"lastname\" : \"Omar\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check that Status Code is 201 (Created)\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is Created \", function () {\r",
+                  "    pm.response.to.have.status(\"Created\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{Access-Token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get the Deleted Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check that Status Code is 404 (Not Found)\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is Created \", function () {\r",
+                  "    pm.response.to.have.status(\"Not Found\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseURl}}booking{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a deleted Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check that Status Code is 404 (Not Found)\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that status code name is Not Found \", function () {\r",
+                  "    pm.response.to.have.status(\"Not Found\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{Access-Token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BaseURl}}booking/{{ValidID}}",
+              "host": [
+                "{{BaseURl}}booking"
+              ],
+              "path": [
+                "{{ValidID}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Check API Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Check that Status Code is 201\" , function(){\r",
+                  "    pm.expect(pm.response.code).to.equal(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Status Code Nameis Created\" , function(){\r",
+                  "    pm.response.to.have.status(\"Created\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Check that Response time is less than 300ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(300);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseURl}}ping",
+              "host": [
+                "{{BaseURl}}ping"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
